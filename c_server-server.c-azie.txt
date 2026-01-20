@@ -1,0 +1,32 @@
+#include <stdio.h>
+#include <unistd.h>
+#include <mysql/mysql.h>
+
+int main() {
+    MYSQL *db = mysql_init(NULL);
+
+    if (!mysql_real_connect(
+            db,
+            "MySQL_db",
+            "root",
+            "root",
+            "itt440",
+            0, NULL, 0)) {
+        printf("MySQL connection failed\n");
+        return 1;
+    }
+
+    printf("Aziee C server running (auto update every 30s)...\n");
+
+    while (1) {
+        mysql_query(db,
+            "INSERT INTO points_table VALUES('aziee',1,NOW()) "
+            "ON DUPLICATE KEY UPDATE "
+            "points = points + 1, datetime_stamp = NOW()"
+        );
+        sleep(30);
+    }
+
+    mysql_close(db);
+    return 0;
+}

@@ -1,0 +1,42 @@
+import socket
+import time
+import mysql.connector
+
+# Connect to MySQL
+db = mysql.connector.connect(
+    host="MySQL_db",
+    user="root",
+    password="root",
+    database="itt440"
+)
+cursor = db.cursor()
+
+# Create socket server
+s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+s.bind(("0.0.0.0", 5000))
+s.listen(5)
+
+print("Syaiful Python server running...")
+
+while True:
+    # Update points every 30 seconds
+    cursor.execute("""
+        INSERT INTO points_table VALUES ('syaiful',1,NOW())
+        ON DUPLICATE KEY UPDATE
+        points = points + 1,
+        datetime_stamp = NOW()
+    """)
+    db.commit()
+
+    # Handle client if connected
+    s.settimeout(1)
+    try:
+        conn, addr = s.accept()
+        cursor.execute("SELECT points FROM points_table WHERE user='syaiful'")
+        points = cursor.fetchone()[0]
+        conn.send(f"syaiful points: {points}".encode())
+        conn.close()
+    except:
+        pass
+
+    time.sleep(30)
